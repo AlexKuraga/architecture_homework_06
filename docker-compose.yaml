@@ -1,0 +1,104 @@
+services:
+
+  postgres:
+    image: postgres:16
+
+    container_name: file_storage_postgres
+
+    environment:
+      POSTGRES_DB: file_storage
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d file_storage"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: file_storage_redis
+
+    ports:
+      - "6379:6379"
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: file_storage_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+
+    container_name: file_storage_api
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      PORT: 8080
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: file_storage
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+      
+      rabbitmq:
+        condition: service_healthy
+
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.17.14
+
+    ports:
+      - "8081:8080"
+
+    environment:
+      SWAGGER_JSON: /spec/openapi.yaml
+
+    volumes:
+      - ./openapi.yaml:/spec/openapi.yaml:ro
+
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

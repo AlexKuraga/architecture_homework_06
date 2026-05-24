@@ -1,0 +1,117 @@
+{
+  "rabbit_version": "3.12.13",
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "70mBWgBEBPsMKMSA1M4IW1mBNo+koFbBRQ7OPlWTAp3Wd0e+",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "parameters": [],
+  "policies": [],
+  "queues": [
+    {
+      "name": "user.created.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "folder.created.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "file.created.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "file.deleted.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "folder.deleted.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "file-storage",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "file-storage",
+      "vhost": "/",
+      "destination": "user.created.queue",
+      "destination_type": "queue",
+      "routing_key": "user.created",
+      "arguments": {}
+    },
+    {
+      "source": "file-storage",
+      "vhost": "/",
+      "destination": "folder.created.queue",
+      "destination_type": "queue",
+      "routing_key": "folder.created",
+      "arguments": {}
+    },
+    {
+      "source": "file-storage",
+      "vhost": "/",
+      "destination": "file.created.queue",
+      "destination_type": "queue",
+      "routing_key": "file.created",
+      "arguments": {}
+    },
+    {
+      "source": "file-storage",
+      "vhost": "/",
+      "destination": "file.deleted.queue",
+      "destination_type": "queue",
+      "routing_key": "file.deleted",
+      "arguments": {}
+    },
+    {
+      "source": "file-storage",
+      "vhost": "/",
+      "destination": "folder.deleted.queue",
+      "destination_type": "queue",
+      "routing_key": "folder.deleted",
+      "arguments": {}
+    }
+  ]
+}
